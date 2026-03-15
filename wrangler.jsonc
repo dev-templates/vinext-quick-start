@@ -11,8 +11,8 @@
   // ── Account & Domain ──────────────────────────────────────────────
   // Cloudflare account ID (optional, can also login via CLI or set CLOUDFLARE_ACCOUNT_ID env var)
   // "account_id": "<your-account-id>",
-  // Deploy to workers.dev subdomain (default: true)
-  // "workers_dev": true,
+  // Deploy to workers.dev subdomain
+  "workers_dev": true,
   // Custom domain bindings
   // "routes": [
   //   { "pattern": "<your-domain.com>/*", "zone_name": "<your-domain.com>" },
