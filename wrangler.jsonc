@@ -1,0 +1,63 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vinext-quick-start",
+  "compatibility_date": "2026-03-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "main": "vinext/server/app-router-entry",
+  "assets": {
+    "not_found_handling": "none"
+  },
+
+  // ── Account & Domain ──────────────────────────────────────────────
+  // Cloudflare account ID (optional, can also login via CLI or set CLOUDFLARE_ACCOUNT_ID env var)
+  // "account_id": "<your-account-id>",
+  // Deploy to workers.dev subdomain (default: true)
+  // "workers_dev": true,
+  // Custom domain bindings
+  // "routes": [
+  //   { "pattern": "<your-domain.com>/*", "zone_name": "<your-domain.com>" },
+  //   { "pattern": "<your-domain.com>", "custom_domain": true }
+  // ],
+
+  // ── Environment Variables ─────────────────────────────────────────
+  // Non-sensitive env vars (for secrets, use `wrangler secret put <KEY>`)
+  // "vars": {
+  //   "APP_ENV": "production"
+  // },
+
+  // ── Bindings ──────────────────────────────────────────────────────
+  // KV namespace bindings (VINEXT_CACHE is used for vinext ISR cache)
+  // "kv_namespaces": [
+  //   { "binding": "VINEXT_CACHE", "id": "<your-kv-namespace-id>" }
+  // ],
+  // D1 database bindings
+  // "d1_databases": [
+  //   { "binding": "DB", "database_name": "<your-db-name>", "database_id": "<your-db-id>" }
+  // ],
+  // R2 bucket bindings
+  // "r2_buckets": [
+  //   { "binding": "BUCKET", "bucket_name": "<your-bucket-name>" }
+  // ],
+
+  // ── Performance ───────────────────────────────────────────────────
+  // Enable logging and observability
+  // "observability": {
+  //   "enabled": true
+  // },
+  // Smart Placement — automatically run Worker close to backend services
+  // "placement": {
+  //   "mode": "smart"
+  // },
+
+  // ── Environments ──────────────────────────────────────────────────
+  // Staging environment override
+  // "env": {
+  //   "staging": {
+  //     "name": "vinext-start-staging",
+  //     "workers_dev": true,
+  //     "vars": {
+  //       "APP_ENV": "staging"
+  //     }
+  //   }
+  // }
+}

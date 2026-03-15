@@ -1,0 +1,42 @@
+{
+  "name": "vinext-quick-start",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "vinext dev",
+    "build": "vinext build",
+    "start": "vinext start",
+    "lint": "biome check --fix .",
+    "check": "biome ci .",
+    "deploy": "vinext deploy"
+  },
+  "dependencies": {
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.4.7",
+    "@cloudflare/vite-plugin": "^1.28.0",
+    "@tailwindcss/postcss": "^4",
+    "@tailwindcss/vite": "^4.2.1",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@vitejs/plugin-rsc": "^0.5.21",
+    "react-server-dom-webpack": "^19.2.4",
+    "tailwindcss": "^4",
+    "typescript": "^5",
+    "vinext": "^0.0.30",
+    "vite": "^8.0.0",
+    "wrangler": "^4.73.0"
+  },
+  "ignoreScripts": [
+    "sharp",
+    "unrs-resolver"
+  ],
+  "trustedDependencies": [
+    "sharp",
+    "unrs-resolver"
+  ],
+  "type": "module"
+}
