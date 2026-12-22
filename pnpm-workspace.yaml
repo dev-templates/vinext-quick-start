@@ -2,3 +2,8 @@
 allowBuilds:
   esbuild: true
   workerd: true
+
+# vinext > @vercel/og > satori pins a version with a known vulnerability (GHSA-px8p-9vwx-vf98).
+# Remove this once `pnpm audit` stays clean without it.
+overrides:
+  fflate@<0.7.5: ^0.7.5
