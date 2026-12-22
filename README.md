@@ -16,7 +16,7 @@ A starting point for full-stack React apps on Cloudflare Workers, built with [vi
 
 ## Getting started
 
-You need a current [Node.js](https://nodejs.org) release and [pnpm](https://pnpm.io).
+You need [Node.js](https://nodejs.org) 22.19 or later and [pnpm](https://pnpm.io).
 
 ```bash
 pnpm install
