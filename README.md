@@ -69,14 +69,27 @@ pnpm run deploy
 
 The notes page has no login: once deployed, anyone who finds it can add and delete notes. Remove it or protect it first.
 
-In CI, set `CLOUDFLARE_API_TOKEN` instead of logging in.
-
 To see what a deploy would upload without deploying:
 
 ```bash
 pnpm build
 pnpm exec cf deploy --prebuilt --mode production --dry-run
 ```
+
+### Deploy on every push
+
+In your own CI, set `CLOUDFLARE_API_TOKEN` instead of logging in.
+
+[Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) deploys a connected Git repository without a CI of your own. Its default commands call Wrangler and do not work with `cloudflare.config.ts`. Under **Settings > Build** of the Worker, set:
+
+| Setting         | Value                                         |
+| --------------- | --------------------------------------------- |
+| Build command   | (empty)                                       |
+| Deploy command  | `pnpm run deploy`                             |
+| Preview command | `pnpm exec vinext-cloudflare previews deploy` |
+
+- The API token it creates has no access to D1. Run `pnpm db:migrate:remote` yourself before you push, or give the token D1 edit permission and put that command in front of the deploy command.
+- Previews of other branches use the same database as the deployed site. Turn them off until you have [given them their own](https://developers.cloudflare.com/workers/previews/resources/).
 
 ## Configuration
 
@@ -147,7 +160,7 @@ const value = await env.CACHE.get("key")
 
 ### Caching
 
-No shared cache is configured, so rendered pages and cached data stay in the memory of each Worker instance. Before relying on ISR or `revalidateTag()`, choose an adapter from the [vinext caching guide](https://vinext.dev/docs/guides/caching).
+No shared cache is configured, so rendered pages and cached data stay in the memory of each Worker instance. Before relying on ISR or `revalidateTag()`, set up Workers Response Store, which the [vinext caching guide](https://vinext.dev/docs/guides/caching) recommends.
 
 ## Tests
 
