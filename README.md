@@ -8,6 +8,8 @@ A starting point for full-stack React apps on Cloudflare Workers, built with [vi
 - **Build tool**: Vite 8
 - **Styling**: Tailwind CSS 4
 - **Fonts**: Geist, copied into the build by `next/font/google`
+- **Database**: D1, with SQL migrations and a small example
+- **Tests**: Vitest, in the Workers runtime
 - **Lint and format**: Biome
 - **Hosting**: Cloudflare Workers, through the [`cf` CLI](https://developers.cloudflare.com/cf/)
 - **Package manager**: pnpm
@@ -18,37 +20,54 @@ You need a current [Node.js](https://nodejs.org) release and [pnpm](https://pnpm
 
 ```bash
 pnpm install
+pnpm db:migrate
 pnpm dev
 ```
 
-Open <http://localhost:5173>.
+Open <http://localhost:5173>. `pnpm db:migrate` creates the tables of the local database; run it again whenever you add a migration.
 
 After creating a project from this template, change:
 
-- `name` in `package.json` and in `cloudflare.config.ts` (the second one is the name of the Worker)
+- `name` in `package.json`, and the names of the Worker and the database in `cloudflare.config.ts`
 - `title` and `description` in `app/layout.tsx`
 - `app/favicon.ico`
 
 ## Scripts
 
-| Command           | Description                                                           |
-| ----------------- | --------------------------------------------------------------------- |
-| `pnpm dev`        | Start the development server. Server code runs in the Workers runtime |
-| `pnpm build`      | Build for production                                                  |
-| `pnpm start`      | Preview the production build locally                                  |
-| `pnpm typecheck`  | Generate the binding types and run TypeScript                         |
-| `pnpm lint`       | Lint and format, fixing what can be fixed                             |
-| `pnpm check`      | Type-check and lint without changing files, for CI                    |
-| `pnpm run deploy` | Build and deploy to Cloudflare Workers                                |
+| Command                  | Description                                                           |
+| ------------------------ | --------------------------------------------------------------------- |
+| `pnpm dev`               | Start the development server. Server code runs in the Workers runtime |
+| `pnpm build`             | Build for production                                                  |
+| `pnpm start`             | Preview the production build locally                                  |
+| `pnpm db:migrate`        | Apply new migrations to the local database                            |
+| `pnpm db:migrate:remote` | Apply new migrations to the deployed database                         |
+| `pnpm typecheck`         | Generate the binding types and run TypeScript                         |
+| `pnpm lint`              | Lint and format, fixing what can be fixed                             |
+| `pnpm check`             | Type-check and lint without changing files, for CI                    |
+| `pnpm test`              | Build the app and run all tests                                       |
+| `pnpm run deploy`        | Build and deploy to Cloudflare Workers                                |
 
 Use `pnpm run deploy`, not `pnpm deploy`: the latter is a command of pnpm itself.
 
 ## Deployment
 
+The first time, sign in and create the database:
+
 ```bash
 pnpm exec cf auth login
+pnpm exec cf d1 create --name <database-name>
+```
+
+Put the `uuid` it prints in `cloudflare.config.ts`, as the `id` of `DB`. The local database belongs to the id as well, so run `pnpm db:migrate` again afterwards.
+
+Then, for this and every later deploy:
+
+```bash
+pnpm db:migrate:remote
 pnpm run deploy
 ```
+
+The notes page has no login: once deployed, anyone who finds it can add and delete notes. Remove it or protect it first.
 
 In CI, set `CLOUDFLARE_API_TOKEN` instead of logging in.
 
@@ -72,12 +91,25 @@ workersDev: false,
 domains: ["example.com"],
 ```
 
+### Database
+
+The example is a list of notes at `/notes`. Its parts:
+
+- `migrations/0001_notes.sql`: the table
+- `lib/notes.ts`: the queries
+- `app/notes/`: the page and its server actions
+- `test/unit/notes.test.ts`, and the notes test in `test/app/app.test.ts`
+
+To change the tables, create a file with `pnpm exec cf d1 migrations create <name>`, write SQL in it and run `pnpm db:migrate`. Do not edit a migration that has already been applied.
+
+To remove the example, delete these files and the link in `app/page.tsx`. To do without a database, also delete `DB` from `cloudflare.config.ts`, `scripts/migrate.ts` and the `db:` scripts, `test/unit/`, the `unit` project in `vitest.config.ts` and the `applyD1Migrations` line in `test/app/app.test.ts`.
+
 ### Bindings
 
 Declare a binding in `env` in `cloudflare.config.ts`:
 
 ```ts
-DB: bindings.d1({ name: "my-db" }),
+CACHE: bindings.kv(),
 ```
 
 Then read it in a Server Component, Route Handler or Server Action. The types come from the config file.
@@ -85,7 +117,7 @@ Then read it in a Server Component, Route Handler or Server Action. The types co
 ```ts
 import { env } from "cloudflare:workers"
 
-const posts = await env.DB.prepare("SELECT * FROM posts").all()
+const value = await env.CACHE.get("key")
 ```
 
 ### Variables and secrets
@@ -113,19 +145,30 @@ const posts = await env.DB.prepare("SELECT * FROM posts").all()
 
 No shared cache is configured, so rendered pages and cached data stay in the memory of each Worker instance. Before relying on ISR or `revalidateTag()`, choose an adapter from the [vinext caching guide](https://vinext.dev/docs/guides/caching).
 
+## Tests
+
+- `test/unit/` calls functions inside the Workers runtime, against a real local D1. Each test starts with empty tables.
+- `test/app/` requests pages from the built app over HTTP, so it also catches problems that a vinext upgrade brings.
+
+`pnpm exec vitest --project unit` runs the unit tests on every change, without a build.
+
+The app tests use `@cloudflare/test-server`, which Cloudflare still calls experimental.
+
 ## Project structure
 
 ```
 .
-├── app/                   # Pages, layouts and API routes
-│   ├── api/hello/route.ts
-│   ├── globals.css
-│   ├── layout.tsx
-│   └── page.tsx
-├── scripts/clean-junk.ts  # Removes .DS_Store and similar files before a deploy
+├── app/                   # Pages, layouts, API routes and server actions
+├── lib/                   # Code shared by pages and routes
+├── migrations/            # Database changes, applied in order
+├── scripts/
+│   ├── clean-junk.ts      # Removes .DS_Store and similar files before a deploy
+│   └── migrate.ts         # Applies migrations/ to the database of the DB binding
+├── test/
 ├── cloudflare.config.ts
 ├── next.config.ts
-└── vite.config.ts
+├── vite.config.ts
+└── vitest.config.ts
 ```
 
 Put static files in `public/`.

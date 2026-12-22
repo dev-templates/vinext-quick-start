@@ -13,6 +13,7 @@
     "typecheck": "cf workers types && tsc --noEmit",
     "lint": "biome check --fix .",
     "check": "pnpm typecheck && biome ci .",
+    "test": "vite build && vitest run",
     "deploy": "node scripts/clean-junk.ts && vinext-cloudflare deploy"
   },
   "dependencies": {
@@ -21,7 +22,9 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
+    "@cloudflare/test-server": "^0.3.1",
     "@cloudflare/vite-plugin": "^2.2.1",
+    "@cloudflare/vitest-plugin": "^1.13.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
@@ -34,6 +37,7 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vinext": "^1.4.9",
-    "vite": "^8.4.5"
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
   }
 }
