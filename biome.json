@@ -30,6 +30,8 @@
         "useConst": "error"
       },
       "nursery": {
+        "noFloatingPromises": "error",
+        "noMisusedPromises": "error",
         "useTailwindSortedClasses": {
           "level": "warn"
         }
