@@ -30,10 +30,14 @@ export default defineConfig({
     workersDev: true,
     // domains: ["example.com"],
 
-    // ── Logs and traces ─────────────────────────────────────────────
+    // ── Logs, traces and issues ─────────────────────────────────────
+    // Issues groups errors that belong together. On a paid plan, logs and traces beyond the
+    // included amount are billed; lower the sampling rates to store fewer of them.
     observability: {
       enabled: true,
-      traces: { enabled: true },
+      logs: { enabled: true },
+      traces: { enabled: true, headSamplingRate: 0.05 },
+      issues: { enabled: true },
     },
 
     // Run the Worker close to your backend instead of close to the visitor.
