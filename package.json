@@ -3,40 +3,34 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "vinext dev",
-    "build": "vinext build",
-    "start": "vinext start",
+    "dev": "vite dev",
+    "build": "vite build",
+    "start": "vite preview",
+    "typecheck": "cf workers types && tsc --noEmit",
     "lint": "biome check --fix .",
-    "check": "biome ci .",
-    "deploy": "vinext deploy"
+    "check": "bun run typecheck && biome ci .",
+    "deploy": "node scripts/clean-junk.ts && vinext-cloudflare deploy"
   },
   "dependencies": {
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.4.7",
-    "@cloudflare/vite-plugin": "^1.28.0",
-    "@tailwindcss/postcss": "^4",
-    "@tailwindcss/vite": "^4.2.1",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "@vitejs/plugin-rsc": "^0.5.21",
-    "react-server-dom-webpack": "^19.2.4",
-    "tailwindcss": "^4",
-    "typescript": "^5",
-    "vinext": "^0.0.30",
-    "vite": "^8.0.0",
-    "wrangler": "^4.73.0"
+    "@biomejs/biome": "^2.6.11",
+    "@cloudflare/vite-plugin": "^2.2.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vinext/cloudflare": "^1.5.1",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitejs/plugin-rsc": "^0.5.41",
+    "cf": "^1.3.0",
+    "react-server-dom-webpack": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vinext": "^1.4.9",
+    "vite": "^8.4.5"
   },
-  "ignoreScripts": [
-    "sharp",
-    "unrs-resolver"
-  ],
-  "trustedDependencies": [
-    "sharp",
-    "unrs-resolver"
-  ],
   "type": "module"
 }

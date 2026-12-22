@@ -1,108 +1,131 @@
 # vinext-quick-start
 
-A full-stack application template powered by the vinext framework, deployed to Cloudflare Workers.
+A starting point for full-stack React apps on Cloudflare Workers, built with [vinext](https://vinext.dev) (the Next.js App Router API on Vite).
 
-## Tech Stack
+## Tech stack
 
-- **Framework**: vinext (Vite-based Next.js-compatible implementation, App Router)
-- **Build Tool**: Vite 8
-- **Runtime**: React 19, TypeScript
-- **Styling**: Tailwind CSS v4
-- **Font**: Geist (via next/font/google compatibility layer)
-- **Package Manager**: bun
-- **Deployment Target**: Cloudflare Workers (wrangler)
+- **Framework**: vinext with React 19 and TypeScript 7
+- **Build tool**: Vite 8
+- **Styling**: Tailwind CSS 4
+- **Fonts**: Geist, copied into the build by `next/font/google`
+- **Lint and format**: Biome
+- **Hosting**: Cloudflare Workers, through the [`cf` CLI](https://developers.cloudflare.com/cf/)
+- **Package manager**: Bun
 
-## Getting Started
+## Getting started
 
-Install dependencies:
+You need [Bun](https://bun.com) to install packages and run scripts, and a current [Node.js](https://nodejs.org) release: `cf` and Vite run on Node.js, and `cf` does not support the Bun runtime. Do not pass `--bun` to the scripts.
 
 ```bash
 bun install
+bun run dev
 ```
 
-Start the development server:
+Open <http://localhost:5173>.
 
-```bash
-bun dev
-```
+After creating a project from this template, change:
 
-Open [http://localhost:3000](http://localhost:3000) to view the page.
+- `name` in `package.json` and in `cloudflare.config.ts` (the second one is the name of the Worker)
+- `title` and `description` in `app/layout.tsx`
+- `app/favicon.ico`
 
-## Available Scripts
+## Scripts
 
-| Command | Description |
-|---------|-------------|
-| `bun dev` | Start the development server |
-| `bun build` | Build for production |
-| `bun start` | Preview the production build locally |
-| `bun lint` | Run code linting |
-| `bun check` | Run linter in CI mode (no auto-fix) |
-| `bun deploy` | Deploy to Cloudflare Workers |
+| Command             | Description                                                           |
+| ------------------- | --------------------------------------------------------------------- |
+| `bun run dev`       | Start the development server. Server code runs in the Workers runtime |
+| `bun run build`     | Build for production                                                  |
+| `bun run start`     | Preview the production build locally                                  |
+| `bun run typecheck` | Generate the binding types and run TypeScript                         |
+| `bun run lint`      | Lint and format, fixing what can be fixed                             |
+| `bun run check`     | Type-check and lint without changing files, for CI                    |
+| `bun run deploy`    | Build and deploy to Cloudflare Workers                                |
+
+Use `bun run build`, not `bun build`: the latter starts Bun's own bundler.
 
 ## Deployment
 
-1. Log in to Cloudflare:
+```bash
+bunx cf auth login
+bun run deploy
+```
+
+In CI, set `CLOUDFLARE_API_TOKEN` instead of logging in.
+
+To see what a deploy would upload without deploying:
 
 ```bash
-bun wrangler login
+bun run build
+bunx cf deploy --prebuilt --mode production --dry-run
 ```
 
-2. Deploy:
+## Configuration
 
-```bash
-bun deploy
-```
+- **`cloudflare.config.ts`**: the Worker, its domains, bindings, variables and logs. A deploy removes domains and plain-text variables that are not in this file.
+- **`next.config.ts`**: redirects, rewrites, headers and other Next.js options that vinext supports.
+- **`vite.config.ts`**: build plugins and vinext cache adapters.
 
-For non-interactive deployments (e.g., CI environments), set the `CLOUDFLARE_API_TOKEN` environment variable instead of logging in.
-
-Deployment configuration is located in `wrangler.jsonc`.
-
-### Configuration
-
-The project ships with two pre-configured files — both contain commented-out examples you can uncomment and customize:
-
-- **`wrangler.jsonc`** — Cloudflare Workers deployment config. Includes examples for custom domains, environment variables, bindings (KV, D1, R2), and multi-environment setup.
-- **`next.config.ts`** — Application-level config (vinext-compatible subset of Next.js config). Includes examples for base path, redirects, rewrites, custom headers, and image optimization.
-
-### Custom Domain
-
-To bind a custom domain, configure `routes` in `wrangler.jsonc`:
-
-```jsonc
-"routes": [
-  { "pattern": "example.com", "custom_domain": true }
-]
-```
-
-Setting `custom_domain: true` lets Cloudflare manage DNS automatically. For production, set `workers_dev: false` to disable the default `*.workers.dev` subdomain.
-
-### Environment Variables & Secrets
-
-- **Non-sensitive values** — define in the `vars` section of `wrangler.jsonc`.
-- **Secrets** — use the CLI: `wrangler secret put <KEY>`.
-- **`.env` files** — Next.js-style `.env` / `.env.local` files are also supported. Variables prefixed with `NEXT_PUBLIC_` are exposed to the client bundle.
-
-### Bindings (KV, D1, R2)
-
-Uncomment the relevant binding sections in `wrangler.jsonc` to attach storage resources. In your application code, access them via the Workers runtime API:
+### Custom domain
 
 ```ts
-import { env } from "cloudflare:workers";
-
-const value = await env.MY_KV.get("key");
+workersDev: false,
+domains: ["example.com"],
 ```
 
-See the comments in `wrangler.jsonc` for the full list of supported binding types.
+### Bindings
 
-## Project Structure
+Declare a binding in `env` in `cloudflare.config.ts`:
+
+```ts
+DB: bindings.d1({ name: "my-db" }),
+```
+
+Then read it in a Server Component, Route Handler or Server Action. The types come from the config file.
+
+```ts
+import { env } from "cloudflare:workers"
+
+const posts = await env.DB.prepare("SELECT * FROM posts").all()
+```
+
+### Variables and secrets
+
+- **Public values**: prefix them with `NEXT_PUBLIC_` in `.env`. They are written into the client bundle at build time.
+- **Server variables**: declare them with `bindings.text("value")`. Values in `.env` do not reach the deployed Worker.
+- **Secrets**: declare them with `bindings.secret()`. Put local values in `.dev.vars`, and set the deployed ones with:
+
+  ```bash
+  bunx cf workers secrets update <NAME> --worker <worker-name> --type secret_text
+  ```
+
+  The first deploy needs the values up front, because the Worker does not exist yet:
+
+  ```bash
+  bun run build
+  bunx cf deploy --prebuilt --mode production --secrets-file <file>
+  ```
+
+### Images
+
+`next/image` requests are resized by Cloudflare Images. The free plan covers 5,000 unique transformations a month; after that, new ones fail and nothing is charged. To turn it off, remove `imagesOptimizer()` from `vite.config.ts` and `IMAGES` from `cloudflare.config.ts`.
+
+### Caching
+
+No shared cache is configured, so rendered pages and cached data stay in the memory of each Worker instance. Before relying on ISR or `revalidateTag()`, choose an adapter from the [vinext caching guide](https://vinext.dev/docs/guides/caching).
+
+## Project structure
 
 ```
 .
-├── app/          # Pages and layouts (App Router convention)
+├── app/                   # Pages, layouts and API routes
+│   ├── api/hello/route.ts
+│   ├── globals.css
 │   ├── layout.tsx
-│   ├── page.tsx
-│   └── globals.css
-├── public/       # Static assets
-├── vite.config.ts
-└── wrangler.jsonc
+│   └── page.tsx
+├── scripts/clean-junk.ts  # Removes .DS_Store and similar files before a deploy
+├── cloudflare.config.ts
+├── next.config.ts
+└── vite.config.ts
 ```
+
+Put static files in `public/`.

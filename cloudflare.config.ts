@@ -1,0 +1,58 @@
+import { bindings, defineConfig } from "cf/config"
+
+/**
+ * What the Worker is on Cloudflare. A deploy makes the deployed Worker match this file: a domain
+ * or a plain-text variable that is missing here is removed from it. Secrets are kept.
+ *
+ * Reference: https://developers.cloudflare.com/cf/projects/cloudflare-config/
+ */
+export default defineConfig({
+  // Needed only when your login can access more than one account.
+  // CLOUDFLARE_ACCOUNT_ID works too.
+  // accountId: "<your-account-id>",
+
+  worker: {
+    name: "vinext-quick-start",
+    // Node.js APIs are on by default since 2026-08-04, so no compatibility flag is needed.
+    compatibilityDate: "2026-12-22",
+    entrypoint: "vinext/server/fetch-handler",
+
+    // Everything but the hashed build output goes through the Worker first, so that
+    // middleware also runs for the files in public/. Keep both exclusions.
+    assets: {
+      htmlHandling: "none",
+      notFoundHandling: "none",
+      runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
+    },
+
+    // ── Domains ─────────────────────────────────────────────────────
+    // Serve on <name>.<subdomain>.workers.dev. Turn it off once you have a custom domain.
+    workersDev: true,
+    // domains: ["example.com"],
+
+    // ── Logs and traces ─────────────────────────────────────────────
+    observability: {
+      enabled: true,
+      traces: { enabled: true },
+    },
+
+    // Run the Worker close to your backend instead of close to the visitor.
+    // placement: { mode: "smart" },
+
+    // ── Bindings and variables ──────────────────────────────────────
+    // Read them on the server with `import { env } from "cloudflare:workers"`.
+    env: {
+      // Required by vinext to serve public/ files.
+      ASSETS: bindings.assets(),
+      // Resizes next/image requests, see imagesOptimizer() in vite.config.ts.
+      IMAGES: bindings.images(),
+
+      // DB: bindings.d1({ name: "my-db" }),
+      // KV: bindings.kv(),
+      // BUCKET: bindings.r2({ name: "my-bucket" }),
+      // APP_ENV: bindings.text("production"),
+      // A declared secret is required: the deploy fails until it has a value.
+      // API_TOKEN: bindings.secret(),
+    },
+  },
+})
