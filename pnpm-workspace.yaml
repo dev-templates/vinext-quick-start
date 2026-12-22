@@ -1,0 +1,3 @@
+# Packages that may run install scripts. pnpm blocks all others.
+allowBuilds:
+  workerd: true

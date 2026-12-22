@@ -9,7 +9,7 @@ cd "$CLAUDE_PROJECT_DIR" || exit 0
 
 case "$FILE_PATH" in
   *.ts|*.tsx|*.js|*.jsx|*.mjs|*.mts|*.json|*.css)
-    npx @biomejs/biome check --fix "$FILE_PATH" 2>/dev/null || true
+    pnpm exec biome check --fix "$FILE_PATH" 2>/dev/null || true
     ;;
 esac
 

@@ -10,15 +10,15 @@ A starting point for full-stack React apps on Cloudflare Workers, built with [vi
 - **Fonts**: Geist, copied into the build by `next/font/google`
 - **Lint and format**: Biome
 - **Hosting**: Cloudflare Workers, through the [`cf` CLI](https://developers.cloudflare.com/cf/)
-- **Package manager**: Bun
+- **Package manager**: pnpm
 
 ## Getting started
 
-You need [Bun](https://bun.com) to install packages and run scripts, and a current [Node.js](https://nodejs.org) release: `cf` and Vite run on Node.js, and `cf` does not support the Bun runtime. Do not pass `--bun` to the scripts.
+You need a current [Node.js](https://nodejs.org) release and [pnpm](https://pnpm.io).
 
 ```bash
-bun install
-bun run dev
+pnpm install
+pnpm dev
 ```
 
 Open <http://localhost:5173>.
@@ -31,23 +31,23 @@ After creating a project from this template, change:
 
 ## Scripts
 
-| Command             | Description                                                           |
-| ------------------- | --------------------------------------------------------------------- |
-| `bun run dev`       | Start the development server. Server code runs in the Workers runtime |
-| `bun run build`     | Build for production                                                  |
-| `bun run start`     | Preview the production build locally                                  |
-| `bun run typecheck` | Generate the binding types and run TypeScript                         |
-| `bun run lint`      | Lint and format, fixing what can be fixed                             |
-| `bun run check`     | Type-check and lint without changing files, for CI                    |
-| `bun run deploy`    | Build and deploy to Cloudflare Workers                                |
+| Command           | Description                                                           |
+| ----------------- | --------------------------------------------------------------------- |
+| `pnpm dev`        | Start the development server. Server code runs in the Workers runtime |
+| `pnpm build`      | Build for production                                                  |
+| `pnpm start`      | Preview the production build locally                                  |
+| `pnpm typecheck`  | Generate the binding types and run TypeScript                         |
+| `pnpm lint`       | Lint and format, fixing what can be fixed                             |
+| `pnpm check`      | Type-check and lint without changing files, for CI                    |
+| `pnpm run deploy` | Build and deploy to Cloudflare Workers                                |
 
-Use `bun run build`, not `bun build`: the latter starts Bun's own bundler.
+Use `pnpm run deploy`, not `pnpm deploy`: the latter is a command of pnpm itself.
 
 ## Deployment
 
 ```bash
-bunx cf auth login
-bun run deploy
+pnpm exec cf auth login
+pnpm run deploy
 ```
 
 In CI, set `CLOUDFLARE_API_TOKEN` instead of logging in.
@@ -55,8 +55,8 @@ In CI, set `CLOUDFLARE_API_TOKEN` instead of logging in.
 To see what a deploy would upload without deploying:
 
 ```bash
-bun run build
-bunx cf deploy --prebuilt --mode production --dry-run
+pnpm build
+pnpm exec cf deploy --prebuilt --mode production --dry-run
 ```
 
 ## Configuration
@@ -95,14 +95,14 @@ const posts = await env.DB.prepare("SELECT * FROM posts").all()
 - **Secrets**: declare them with `bindings.secret()`. Put local values in `.dev.vars`, and set the deployed ones with:
 
   ```bash
-  bunx cf workers secrets update <NAME> --worker <worker-name> --type secret_text
+  pnpm exec cf workers secrets update <NAME> --worker <worker-name> --type secret_text
   ```
 
   The first deploy needs the values up front, because the Worker does not exist yet:
 
   ```bash
-  bun run build
-  bunx cf deploy --prebuilt --mode production --secrets-file <file>
+  pnpm build
+  pnpm exec cf deploy --prebuilt --mode production --secrets-file <file>
   ```
 
 ### Images
