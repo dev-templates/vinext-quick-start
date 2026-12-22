@@ -1,4 +1,5 @@
 const links = [
+  { href: "/notes", label: "Database example" },
   { href: "/api/hello", label: "API route" },
   { href: "https://vinext.dev/docs", label: "vinext docs" },
   { href: "https://developers.cloudflare.com/workers/", label: "Workers docs" },

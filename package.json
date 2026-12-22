@@ -8,6 +8,8 @@
     "dev": "vite dev",
     "build": "vite build",
     "start": "vite preview",
+    "db:migrate": "node scripts/migrate.ts --local",
+    "db:migrate:remote": "node scripts/migrate.ts",
     "typecheck": "cf workers types && tsc --noEmit",
     "lint": "biome check --fix .",
     "check": "pnpm typecheck && biome ci .",

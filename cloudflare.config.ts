@@ -46,8 +46,13 @@ export default defineConfig({
       ASSETS: bindings.assets(),
       // Resizes next/image requests, see imagesOptimizer() in vite.config.ts.
       IMAGES: bindings.images(),
+      // The tables are in migrations/. This id is a placeholder that works only locally; before
+      // the first deploy, replace it with the one `cf d1 create` prints (see the README).
+      DB: bindings.d1({
+        name: "vinext-quick-start",
+        id: "00000000-0000-4000-8000-000000000000",
+      }),
 
-      // DB: bindings.d1({ name: "my-db" }),
       // KV: bindings.kv(),
       // BUCKET: bindings.r2({ name: "my-bucket" }),
       // APP_ENV: bindings.text("production"),
