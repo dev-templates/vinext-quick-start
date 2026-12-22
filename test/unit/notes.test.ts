@@ -1,5 +1,6 @@
 import { expect, test } from "vitest"
 import { addNote, deleteNote, listNotes, MAX_NOTE_LENGTH } from "@/lib/notes"
+import "./db"
 
 test("lists notes newest first", async () => {
   await addNote("first")

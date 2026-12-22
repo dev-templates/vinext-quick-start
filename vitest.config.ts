@@ -5,21 +5,18 @@ export default defineConfig({
   test: {
     projects: [
       {
-        // Functions, called directly inside the Workers runtime with a real local D1.
+        // Functions, called directly inside the Workers runtime with real local bindings.
         plugins: [
           cloudflareTest(async () => ({
             // Bindings come from cloudflare.config.ts; the app itself needs a build to run.
             config: true,
             main: "test/unit/worker.ts",
+            // For test/unit/db.ts.
             miniflare: { bindings: { TEST_MIGRATIONS: await readD1Migrations("migrations") } },
           })),
         ],
         resolve: { alias: { "@": import.meta.dirname } },
-        test: {
-          name: "unit",
-          include: ["test/unit/**/*.test.ts"],
-          setupFiles: ["test/unit/setup.ts"],
-        },
+        test: { name: "unit", include: ["test/unit/**/*.test.ts"] },
       },
       {
         // The built app, requested over HTTP. Needs `vite build` first.

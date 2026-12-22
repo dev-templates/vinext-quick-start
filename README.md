@@ -51,7 +51,7 @@ Use `pnpm run deploy`, not `pnpm deploy`: the latter is a command of pnpm itself
 
 ## Deployment
 
-The first time, sign in and create the database:
+The first time, sign in and create the database. A project [without a database](#database) needs only the login:
 
 ```bash
 pnpm exec cf auth login
@@ -93,16 +93,20 @@ domains: ["example.com"],
 
 ### Database
 
-The example is a list of notes at `/notes`. Its parts:
+The example is a list of notes at `/notes`. To change the tables, create a file with `pnpm exec cf d1 migrations create <name>`, write SQL in it and run `pnpm db:migrate`. Do not edit a migration that has already been applied.
 
-- `migrations/0001_notes.sql`: the table
-- `lib/notes.ts`: the queries
-- `app/notes/`: the page and its server actions
-- `test/unit/notes.test.ts`, and the notes test in `test/app/app.test.ts`
+To remove the example but keep the database:
 
-To change the tables, create a file with `pnpm exec cf d1 migrations create <name>`, write SQL in it and run `pnpm db:migrate`. Do not edit a migration that has already been applied.
+1. Delete `app/notes/`, `lib/notes.ts`, `test/unit/notes.test.ts` and `test/app/notes.test.ts`, and the `/notes` link in `app/page.tsx`.
+2. Replace `migrations/0001_notes.sql` with a migration of your own, under another name. The unit tests need at least one.
 
-To remove the example, delete these files and the link in `app/page.tsx`. To do without a database, also delete `DB` from `cloudflare.config.ts`, `scripts/migrate.ts` and the `db:` scripts, `test/unit/`, the `unit` project in `vitest.config.ts` and the `applyD1Migrations` line in `test/app/app.test.ts`.
+To do without a database, do step 1 above and then:
+
+1. Delete `migrations/`, `scripts/migrate.ts` and `test/unit/db.ts`.
+2. Delete `DB` and its comment from `cloudflare.config.ts`, the two `db:` scripts from `package.json`, and `readD1Migrations` with the `miniflare` line and its comment from `vitest.config.ts`.
+3. Skip the database steps in this README, and run `pnpm lint` and `pnpm test`.
+
+A coding agent can do this for you: "Remove D1 as the README describes."
 
 ### Bindings
 
@@ -147,7 +151,7 @@ No shared cache is configured, so rendered pages and cached data stay in the mem
 
 ## Tests
 
-- `test/unit/` calls functions inside the Workers runtime, against a real local D1. Each test starts with empty tables.
+- `test/unit/` calls functions inside the Workers runtime, with real local bindings. Tests that use the database import `./db`, which gives each test empty tables.
 - `test/app/` requests pages from the built app over HTTP, so it also catches problems that a vinext upgrade brings.
 
 `pnpm exec vitest --project unit` runs the unit tests on every change, without a build.
